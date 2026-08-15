@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#29183f" />
+    <meta
+      name="description"
+      content="Herramienta local para registrar secuencias de zampoña mediante el micrófono."
+    />
+    <title>Registro de Zampoña por Micrófono</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <span class="cross">†</span>
+      <div>
+        <p>HERRAMIENTA DE APOYO</p>
+        <h1>Registro de Zampoña</h1>
+        <small>Detección por micrófono · procesamiento local</small>
+      </div>
+      <button id="theme" class="ghost" type="button">☾</button>
+    </header>
+    <main>
+      <section class="card setup">
+        <h2>1. Configura el ensayo</h2>
+        <div class="fields">
+          <label
+            >Tempo (BPM)<input
+              id="bpm"
+              type="number"
+              min="30"
+              max="240"
+              value="90" /></label
+          ><label
+            >Duración<select id="durationMode">
+              <option value="auto">Automática por soplido</option>
+              <option value="fixed">Fija</option>
+            </select></label
+          ><label id="fixedWrap" hidden
+            >Tiempo fijo<select id="fixedDuration">
+              <option value="0.5">½</option>
+              <option value="1" selected>1</option>
+              <option value="1.5">1½</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select></label
+          ><label
+            >Sensibilidad<input
+              id="sensitivity"
+              type="range"
+              min="0.005"
+              max="0.08"
+              step="0.005"
+              value="0.02"
+            /><span id="sensitivityValue">0.020</span></label
+          ><label
+            >Respuesta<select id="responseSpeed">
+              <option value="fast" selected>Rápida · recomendada</option>
+              <option value="balanced">Equilibrada</option>
+              <option value="precise">Precisa · más estable</option>
+            </select><span>Controla cuánto espera antes de confirmar cada tubo.</span></label
+          >
+        </div>
+        <div class="actions">
+          <button id="mic" class="primary" type="button">
+            🎙 Activar micrófono</button
+          ><button id="calibrate" class="ghost" type="button">
+            Afinar / calibrar tubos</button
+          ><button id="demo" class="ghost" type="button">Cargar ejemplo</button>
+        </div>
+        <p id="status" class="status">El audio no sale de tu dispositivo.</p>
+      </section>
+
+      <section class="monitor card">
+        <div class="monitor-main">
+          <span>SONIDO DETECTADO</span><strong id="detected">—</strong>
+          <p><b id="note">Sin nota</b> · <span id="frequency">0.0 Hz</span></p>
+        </div>
+        <div class="meter"><i id="meterFill"></i></div>
+        <div class="live-grid">
+          <div><span>Duración</span><b id="liveDuration">—</b></div>
+          <div><span>Desviación</span><b id="deviation">—</b></div>
+          <div><span>Estado</span><b id="recordState">En espera</b></div>
+        </div>
+      </section>
+
+      <section class="card recording">
+        <div class="section-head">
+          <div>
+            <h2>2. Graba la secuencia</h2>
+            <p>Los silencios largos crean una frase nueva.</p>
+          </div>
+          <div class="transport">
+            <button id="record" class="record" type="button" disabled>
+              ● Grabar</button
+            ><button id="pause" class="ghost" type="button" disabled>
+              Ⅱ Pausar</button
+            ><button id="stop" class="ghost" type="button" disabled>
+              ■ Detener
+            </button>
+          </div>
+        </div>
+        <div id="sequence" class="sequence">
+          <p class="empty">La secuencia aparecerá aquí.</p>
+        </div>
+        <div class="actions">
+          <button id="undo" class="ghost" type="button">↶ Deshacer</button
+          ><button id="phrase" class="ghost" type="button">/ Nueva frase</button
+          ><button id="clear" class="danger" type="button">Limpiar</button>
+        </div>
+      </section>
+
+      <section class="card editor">
+        <h2>3. Revisa y exporta</h2>
+        <p>
+          Puedes corregir el texto antes de copiarlo al editor del cancionero.
+        </p>
+        <textarea id="manual" rows="5" placeholder="S8:2 I9 S8 / S6"></textarea>
+        <div class="actions">
+          <button id="apply" class="ghost" type="button">
+            Aplicar correcciones</button
+          ><button id="play" class="ghost" type="button">
+            ▶ Escuchar borrador</button
+          ><button id="copy" class="primary" type="button">
+            Copiar secuencia</button
+          ><button id="download" class="ghost" type="button">
+            Descargar TXT
+          </button>
+        </div>
+        <p id="copyStatus" class="status"></p>
+      </section>
+
+      <dialog id="calibration">
+        <form method="dialog">
+          <div class="section-head">
+            <div>
+              <h2>Calibración de tubos</h2>
+              <p>
+                Cada tubo puede tener un rango. Selecciónalo, pulsa «Capturar
+                rango» y sopla de débil a fuerte durante cuatro segundos.
+              </p>
+            </div>
+            <button class="ghost" aria-label="Cerrar calibración">✕</button>
+          </div>
+          <div class="cal-grid">
+            <label
+              >Fila<select id="calRow">
+                <option value="S">Superior</option>
+                <option value="I">Inferior</option>
+              </select></label
+            ><label>Tubo<select id="calTube"></select></label
+            ><label
+              >Frecuencia mínima (Hz)<input
+                id="calMinFrequency"
+                type="number"
+                min="50"
+                max="3000"
+                step="0.1"
+                inputmode="decimal"
+            /></label
+            ><label
+              >Frecuencia máxima (Hz)<input
+                id="calMaxFrequency"
+                type="number"
+                min="50"
+                max="3000"
+                step="0.1"
+                inputmode="decimal"
+            /></label>
+            <div class="cal-reading">
+              <span>Lectura actual del micrófono</span
+              ><strong id="calFrequency">—</strong>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="captureRange" class="ghost" type="button">
+              Capturar rango · débil a fuerte</button
+            ><button id="saveCalibration" class="primary" type="button">
+              Guardar este tubo</button
+            ><button id="saveAllCalibration" class="primary" type="button">
+              Guardar todos</button
+            ><button id="resetSelectedCalibration" class="ghost" type="button">
+              Restablecer este tubo</button
+            ><button id="resetCalibration" class="danger" type="button">
+              Restablecer todos
+            </button>
+          </div>
+          <p id="calStatus" class="status" aria-live="polite"></p>
+          <div class="cal-table-head">
+            <span>Tubo</span><span>Nota</span
+            ><span>Mínima (Hz)</span><span>Máxima (Hz)</span>
+          </div>
+          <div id="calList" class="cal-list"></div>
+        </form>
+      </dialog>
+    </main>
+    <footer>Señor Cautivo de Ayabaca · Herramienta independiente</footer>
+    <script src="app.js"></script>
+  </body>
+</html>
